@@ -320,7 +320,7 @@ footer.site{color:#555;font-size:17.5px;text-align:center;padding:22px 20px 28px
 </div></header>
 <main class="wrap" id="app"></main>
 <button class="homefab" id="homefab" aria-label="Home – all topics"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button>
-<footer class="site">Vocabulary Builder Suite · Upper-Intermediate · Part 3 · Developed by Barbara Láng-Szabó</footer>
+<footer class="site">Vocabulary Builder Suite · Upper-Intermediate · Part 3 · Developed by Barbara Láng-Szabó · EFL teacher &amp; digital learning content developer</footer>
 
 <script>
 /* ============ TOPIC IMAGES ============
@@ -379,7 +379,9 @@ const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(settings))
 const app=$('#app');
 let state={unit:null,tab:'text',textMode:'read',ti:0};
 
-function unitProgress(n){const s=store[n]||{};return TASKS.filter(t=>s[t[0]]).length/TASKS.length}
+function unitProgress(n){const s=store[n]||{};return TASKS.reduce((a,[k])=>a+(s[k]?1:Math.min(1,s['p_'+k]||0)),0)/TASKS.length}
+function part(n,task,f){store[n]=store[n]||{};const o=store[n]['p_'+task]||0;if(f>o){store[n]['p_'+task]=f;save()}}
+function seen(n,task,id,total){store[n]=store[n]||{};const k='s_'+task,a=store[n][k]=store[n][k]||[];if(!a.includes(id)){a.push(id);save()}part(n,task,a.length/total);return a.length>=total}
 function record(n,task,ok,total){store[n]=store[n]||{};if(total&&ok===total)store[n][task]=1;save();updateDone();}
 
 /* ---------- HOME ---------- */
@@ -394,7 +396,7 @@ function home(){
   <div class="hero"><h1>${esc(DATA.heading)}</h1><span class="chip">${esc(DATA.part)} · Topics 1–${DATA.units.length}</span></div>
   ${Object.keys(DIFF).length?`<div class="nb hot dban"><div class="nbtxt">⭐ You have <b>${Object.keys(DIFF).length}</b> difficult word${Object.keys(DIFF).length>1?'s':''} to review.</div><button class="btn primary big" onclick="location.hash='my-words'">Practise now →</button></div>`:''}
   <details class="intro"><summary><span class="ih">How to use the app</span><span class="itog"><span class="io">Show ▾</span><span class="ic">Close ▴</span></span></summary>
-    <p class="ihp">Each topic has <b>6 tasks</b> – do them in order. A <b>✓</b> marks each finished task.</p>
+    <p class="ihp">Each topic has <b>6 tasks</b> – do them in order. A <b>✓</b> marks each finished task, and the <b>% done</b> on each topic card grows with every correct answer, card and question.</p>
     <ol>
     <li><b>Text</b> – read, then switch on <b>Test mode</b> and type the missing words: <b>Level 1</b> with a word box, <b>Level 2</b> from memory – earn a ⭐!</li>
     <li><b>Flashcards</b> – flip, listen 🔊 and add hard words ☆.</li>
@@ -493,7 +495,7 @@ function panelText(u,P){
   gapsEl.forEach(g=>ctl(g).addEventListener('input',()=>{clear(g);$('#sc',P).textContent=''}));
   $('#check',P).onclick=()=>{let ok=0;gapsEl.forEach(g=>{clear(g);const v=norm(ctl(g).value),a=norm(g.dataset.a);if(v&&v!==a)addDiff(u,wordFor(u,g.dataset.k));
       if(v===a){g.classList.add('ok');ok++}else if(v){g.classList.add('bad')}else g.classList.add('bad')});
-    scoreBox($('#sc',P),ok,gapsEl.length);if(ok===gapsEl.length){store[u.n]=store[u.n]||{};store[u.n]['text'+ti]=1;
+    scoreBox($('#sc',P),ok,gapsEl.length);{store[u.n]=store[u.n]||{};const pk='pt'+ti;store[u.n][pk]=Math.max(store[u.n][pk]||0,gapsEl.length?ok/gapsEl.length:0);part(u.n,'text',TXS.reduce((a,t,i)=>a+(store[u.n]['text'+i]?1:(store[u.n]['pt'+i]||0)),0)/TXS.length);}if(ok===gapsEl.length){store[u.n]=store[u.n]||{};store[u.n]['text'+ti]=1;
       if(settings.level===2&&!shownUsed){const first=!store[u.n]['textL2_'+ti];store[u.n]['textL2_'+ti]=1;$('#sc',P).insertAdjacentHTML('beforeend',' ⭐ Level 2 star!');if(first)toast('⭐ Level 2 star earned for Text '+(ti+1)+'!');
         const tb=P.querySelector('.tbtn.on b');if(tb&&!P.querySelector('.tbtn.on .l2star'))tb.insertAdjacentHTML('afterend',' <i class="l2star">⭐</i>')}
       else if(settings.level===1){$('#sc',P).insertAdjacentHTML('beforeend',' <button class="btn" id="tryL2" style="margin-left:8px">Try Level 2 ⭐</button>');$('#tryL2',P).onclick=()=>{settings.level=2;saveSet();panelText(u,P)}}
@@ -634,7 +636,7 @@ function stepper(u,P,key,opts){
     P.querySelectorAll('[data-k]').forEach(d=>d.onclick=()=>{st.i=+d.dataset.k;draw()});
     $('#check',P).onclick=()=>{if(!String(st.ans[st.i]).trim()){P.querySelector('.fb').textContent='Choose, write or build an answer first.';return}
       st.res[st.i]=opts.isRight(it,st.ans[st.i]);if(!st.res[st.i]&&opts.word)addDiff(u,opts.word(it));draw();
-      if(st.res.every(r=>r===true)){record(u.n,key,1,1);markTab(u)}
+      part(u.n,key,st.res.filter(r=>r===true).length/n);if(st.res.every(r=>r===true)){record(u.n,key,1,1);markTab(u)}
       if(st.res[st.i]===true&&st.i<n-1){const from=st.i;setTimeout(()=>{if(STEP[sk]===st&&st.i===from&&from<n-1&&P.querySelector('.stepcard')){st.i++;draw()}},900)}};
     $('#show',P).onclick=()=>{if(opts.word&&st.res[st.i]!==true)addDiff(u,opts.word(it),true);st.ans[st.i]=opts.answerText(it);st.shown[st.i]=true;st.res[st.i]=false;draw()};
     $('#reset',P).onclick=()=>{delete STEP[sk];stepper(u,P,key,opts)};
@@ -715,9 +717,9 @@ function this_body(it,ans){const used=ans?ans.split(',').filter(x=>x!=='').map(N
 function speak(t){try{const synth=window.speechSynthesis;if(!synth)return;synth.cancel();const m=new SpeechSynthesisUtterance(t);m.lang='en-GB';m.rate=.9;
   const v=synth.getVoices().find(v=>/en-GB/i.test(v.lang))||synth.getVoices().find(v=>/^en/i.test(v.lang));if(v)m.voice=v;synth.speak(m)}catch(e){}}
 try{window.speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
-function panelCards(u,P){setTimeout(()=>{record(u.n,'cards',1,1);markTab(u)},50);
+function panelCards(u,P){
   let deck=u.words.slice(),i=0,rev=false;
-  const draw=()=>{const w=deck[i];const ex=w[2]||'';
+  const draw=()=>{const w=deck[i];const ex=w[2]||'';if(seen(u.n,'cards',w[0],deck.length)&&!(store[u.n]||{}).cards){record(u.n,'cards',1,1);setTimeout(()=>markTab(u),0)}
     P.innerHTML=`<h3>Flashcards</h3><p class="lead">Click the card to flip it. Press 🔊 to hear the word or the example sentence, then say it aloud yourself.</p>
     <div class="modes"><span class="lab">Front:</span><span class="seg"><button data-r="0" class="${!rev?'on':''}">Word</button><button data-r="1" class="${rev?'on':''}">Meaning</button></span></div>
     <div class="cards"><div class="flash" id="fc"><div class="in">
@@ -775,7 +777,7 @@ function panelDiscuss(u,P){
       </section>
       <aside class="side">${scafPanel(SCAF.right)}</aside>
     </div>`;
-    if(qi===u.disc.length-1){record(u.n,'discuss',1,1);markTab(u)}
+    if(seen(u.n,'discuss',qi,u.disc.length)){record(u.n,'discuss',1,1);markTab(u)}
     $('#qp',P).onclick=()=>{if(qi>0){qi--;draw()}};$('#qn',P).onclick=()=>{if(qi<u.disc.length-1){qi++;draw()}};
     P.querySelectorAll('[data-q]').forEach(d=>d.onclick=()=>{qi=+d.dataset.q;draw()});
   };draw();
