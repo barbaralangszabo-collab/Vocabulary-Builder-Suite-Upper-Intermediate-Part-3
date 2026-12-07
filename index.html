@@ -109,6 +109,8 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:14px;border:2px dashed var(--accent-bright);border-radius:16px;background:#fff}
 .bank span{background:var(--accent-soft);border:1px solid var(--accent-bright);padding:5px 14px;border-radius:999px;font-size:18px}
 .bank span.used{opacity:.35;text-decoration:line-through}
+.bank .bw{cursor:pointer;user-select:none}.bank .bw:hover{border-color:var(--accent-strong)}.bank .bw.sel{background:var(--accent-strong);color:#fff}.bank .bw.used{cursor:default}
+.gap input.slotin{cursor:pointer;caret-color:transparent;border-style:dashed;background:#fff}.gap input.slotin.sel{box-shadow:0 0 0 3px var(--accent-soft);border-style:solid}.gap input.slotin:not(:placeholder-shown){border-style:solid;font-weight:700}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .score{margin-left:auto;font-weight:700;font-size:19px}
 .score.good{color:var(--ok)}
@@ -398,7 +400,7 @@ function home(){
   <details class="intro"><summary><span class="ih">How to use the app</span><span class="itog"><span class="io">Show ▾</span><span class="ic">Close ▴</span></span></summary>
     <p class="ihp">Each topic has <b>6 tasks</b> – do them in order. A <b>✓</b> marks each finished task, and the <b>% done</b> on each topic card grows with every correct answer, card and question.</p>
     <ol>
-    <li><b>Text</b> – read, then switch on <b>Test mode</b> and type the missing words: <b>Level 1</b> with a word box, <b>Level 2</b> from memory – earn a ⭐!</li>
+    <li><b>Text</b> – read, then switch on <b>Test mode</b> and type the missing words: <b>Level 1</b> click &amp; drop from a word box, <b>Level 2</b> from memory – earn a ⭐!</li>
     <li><b>Flashcards</b> – flip, listen 🔊 and add hard words ☆.</li>
     <li><b>Match</b>, 4. <b>Complete</b> (from memory – 💡 shows the word box), 5. <b>Build</b> – one exercise at a time; use <b>Check</b>, <b>← Back / Next →</b> and <b>↺ Reset</b>.</li>
     <li value="6"><b>Discuss</b> – one question at a time, with useful phrases at the sides.</li>
@@ -464,20 +466,20 @@ function panelText(u,P){
     const i=gi++;
     const ctl=settings.mode==='bank'
       ?`<select data-i="${i}"><option value="">— choose —</option>${bankWords.map(w=>`<option>${esc(w)}</option>`).join('')}</select>`
-      :`<input data-i="${i}" autocomplete="off" spellcheck="false" placeholder="${settings.level===2?esc(x.v[0])+'…':''}" size="14">`;
+      :(test&&settings.level===1?`<input data-i="${i}" class="slotin" readonly tabindex="0" placeholder="click" size="14">`:`<input data-i="${i}" autocomplete="off" spellcheck="false" placeholder="${settings.level===2?esc(x.v[0])+'…':''}" size="14">`);
     return `<span class="gap" data-a="${esc(x.v)}" data-k="${esc(x.key)}"><span class="gn">${i+1}</span>${ctl}</span>`;
   }).join('')+'</p>').join('');
   const inText=new Set(gaps.map(g=>norm(g.key)));const gl=u.words.filter(w=>inText.has(norm(w[0])));
   const sDone=store[u.n]||{};
   P.innerHTML=`<h3>Key words in context</h3>
   ${TXS.length>1?`<div class="tsel">${TXS.map((t,i)=>`<button class="tbtn ${i===ti?'on':''}" data-ti="${i}"><b>Text ${i+1}</b>${sDone['text'+i]?' ✓':''}${sDone['textL2_'+i]?' <i class="l2star" title="Level 2 completed">⭐</i>':''}<span>${esc(t[0])}</span></button>`).join('')}</div>`:''}
-  <p class="lead">${test?(settings.level===2?'<b>Level 2 – from memory:</b> write the missing key words. Only the first letter is given. Finish it to earn a ⭐!':'<b>Level 1 – with word box:</b> write the missing key words from the box into the gaps.')+' Then press <b>Check</b>.':'Read the text. Hover over or tap the highlighted words to see what they mean.'}</p>
+  <p class="lead">${test?(settings.level===2?'<b>Level 2 – from memory:</b> write the missing key words. Only the first letter is given. Finish it to earn a ⭐!':'<b>Level 1 – click &amp; drop:</b> click a word in the box, then click the gap where it belongs. Click a filled gap to take the word back.')+' Then press <b>Check</b>.':'Read the text. Hover over or tap the highlighted words to see what they mean.'}</p>
   <div class="modes"><span class="lab">Mode:</span>
     <span class="seg"><button data-m="read" class="${!test?'on':''}">Read</button><button data-m="test" class="${test?'on':''}">Test mode</button></span>
-    ${test?`<span class="seg lvl"><button data-lv="1" class="${settings.level===1?'on':''}">Level 1 · word box</button><button data-lv="2" class="${settings.level===2?'on':''}">Level 2 · from memory ⭐</button></span>`:''}
+    ${test?`<span class="seg lvl"><button data-lv="1" class="${settings.level===1?'on':''}">Level 1 · click &amp; drop</button><button data-lv="2" class="${settings.level===2?'on':''}">Level 2 · from memory ⭐</button></span>`:''}
     <button class="btn" id="topReset" style="margin-left:auto;padding:7px 16px">↺ Reset</button>
   </div>
-  ${test&&settings.level===1?`<div class="bank" id="bank">${bankWords.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
+  ${test&&settings.level===1?`<div class="bank" id="bank">${bankWords.map(w=>`<span class="bw" tabindex="0" data-w="${esc(w)}">${esc(w)}</span>`).join('')}</div>`:''}
   <div class="story">${body}</div>
   ${test?`<div class="actions"><button class="btn primary" id="check">Check</button><button class="btn" id="show">Show answers</button><button class="btn" id="reset">Reset</button><span class="score" id="sc"></span></div>`
        :`<div class="glossary">${gl.map(w=>`<div><b>${esc(w[0])}</b> – ${esc(w[1])}</div>`).join('')}</div>
@@ -490,6 +492,14 @@ function panelText(u,P){
   $('#topReset',P).onclick=()=>{state.textMode='test';panelText(u,P)};
   if(!test){$('#toTest',P).onclick=()=>{state.textMode='test';panelText(u,P)};return}
   const gapsEl=[...P.querySelectorAll('.gap')];
+  /* Level 1: click a word in the box, then its gap (or the gap first, then the word) */
+  if(settings.level===1){const bank=$('#bank',P);let pick=null,target=null;
+    const need={};gapsEl.forEach(g=>{need[g.dataset.a]=(need[g.dataset.a]||0)+1});
+    const refresh=()=>{const used=gapsEl.map(g=>g.querySelector('input').value);bank.querySelectorAll('.bw').forEach(b=>{b.classList.toggle('used',used.filter(v=>v===b.dataset.w).length>=(need[b.dataset.w]||1));b.classList.toggle('sel',b.dataset.w===pick)});gapsEl.forEach(g=>g.querySelector('input').classList.toggle('sel',g===target))};
+    const put=(g,w)=>{const c=g.querySelector('input');c.value=w;c.dispatchEvent(new Event('input'));pick=null;target=null;refresh()};
+    bank.querySelectorAll('.bw').forEach(b=>{const go=()=>{if(b.classList.contains('used'))return;if(target)put(target,b.dataset.w);else{pick=pick===b.dataset.w?null:b.dataset.w;refresh()}};b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    gapsEl.forEach(g=>{const c=g.querySelector('input');const go=()=>{if(pick)return put(g,pick);if(c.value){c.value='';c.dispatchEvent(new Event('input'));target=null;refresh();return}target=target===g?null:g;refresh()};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    const sh=$('#show',P);if(sh)sh.addEventListener('click',()=>setTimeout(refresh,0));}
   const ctl=g=>g.querySelector('select,input');
   const clear=g=>{g.classList.remove('ok','bad');const f=g.querySelector('.fix');if(f)f.remove()};
   gapsEl.forEach(g=>ctl(g).addEventListener('input',()=>{clear(g);$('#sc',P).textContent=''}));
