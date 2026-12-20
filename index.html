@@ -312,6 +312,26 @@ footer.site{color:#555;font-size:17.5px;text-align:center;padding:22px 20px 28px
   .score{margin-left:0;width:100%}
   .grid{grid-template-columns:1fr}
 }
+/* responsive fix: header fits, compact cards on small screens */
+.logo{min-width:0;flex:1 1 auto}
+.logo .name{font-size:clamp(30px,3.9vw,64px)}
+@media (max-width:1180px){.logo .name{font-size:clamp(28px,4.4vw,50px)}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ucard .img{aspect-ratio:16/10}.ucard .t{font-size:28px}}
+@media (max-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ucard{border-radius:14px}
+  .ucard .img{aspect-ratio:4/3}
+  .ucard .body{padding:7px 9px 9px;gap:3px}
+  .ucard .num{font-size:15px;padding:0 7px;border-radius:9px}
+  .ucard .t{font-size:clamp(17px,5vw,21px);line-height:1.08;overflow-wrap:anywhere}
+  .ucard .p{font-size:11.5px}
+  .intro{padding:4px 12px}
+  .intro .ih{font-size:23px}
+  .intro .itog{white-space:nowrap}
+  .intro summary{justify-content:space-between}
+}
+@media (max-width:340px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.unit-head .uimg{max-width:230px}.unit-head h2{font-size:30px}}
 </style>
 </head>
 <body>
